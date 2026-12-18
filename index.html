@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechBuddy Labs — Scalable Web, Mobile & AI Solutions</title>
+  <meta name="description" content="TechBuddy Labs helps startups and enterprises design, build, and scale modern web, mobile, and AI products." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind to use class-based dark mode and Inter font
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Initialize theme before render to prevent flash of unstyled theme -->
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem('techbuddy-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <style>
+    /* Subtle background grid pattern for hero section */
+    .bg-grid-pattern {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(129, 140, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(129, 140, 248, 0.08) 1px, transparent 1px);
+    }
+
+    /* Smooth global color transition for dark/light mode toggle */
+    body, header, section, footer, .theme-transition {
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Subtle floating animation for hero card badge */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+  <!-- Sticky Navigation Bar -->
+  <header class="sticky top-0 z-50 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex h-16 items-center justify-between">
+        
+        <!-- Brand Logo -->
+        <a href="#home" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-cyan-500 text-white shadow-md shadow-brand-500/20 transition-transform duration-300 group-hover:scale-105">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            TechBuddy <span class="text-brand-600 dark:text-brand-400">Labs</span>
+          </span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8" aria-label="Primary Navigation">
+          <a href="#home" class="text-sm font-medium text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400 transition-colors">Home</a>
+          <a href="#services" class="text-sm font-medium text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400 transition-colors">Services</a>
+          <a href="#about" class="text-sm font-medium text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400 transition-colors">About</a>
+          <a href="#contact" class="text-sm font-medium text-slate-600 hover:text-brand-600 dark:text-slate-300 dark:hover:text-brand-400 transition-colors">Contact</a>
+        </nav>
+
+        <!-- Right Controls: Theme Toggle + CTA + Mobile Menu Button -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Dark / Light Mode Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sun-icon" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moon-icon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+
+          <!-- Desktop CTA -->
+          <a href="#contact" class="hidden md:inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/25 hover:bg-brand-700 hover:-translate-y-0.5 transition-all">
+            Get Started
+          </a>
+
+          <!-- Mobile Hamburger Button -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-menu"
+            class="md:hidden flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/80 text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <svg id="menu-open-icon" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+            <svg id="menu-close-icon" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 pb-5 pt-3 shadow-lg">
+      <nav class="flex flex-col gap-1" aria-label="Mobile Navigation">
+        <a href="#home" class="mobile-nav-link rounded-lg px-3 py-2.5 text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Home</a>
+        <a href="#services" class="mobile-nav-link rounded-lg px-3 py-2.5 text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Services</a>
+        <a href="#about" class="mobile-nav-link rounded-lg px-3 py-2.5 text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">About</a>
+        <a href="#contact" class="mobile-nav-link rounded-lg px-3 py-2.5 text-base font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Contact</a>
+        <a href="#contact" class="mobile-nav-link mt-2 inline-flex w-full items-center justify-center rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-700 transition-colors">
+          Get Started
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="relative overflow-hidden bg-grid-pattern py-16 sm:py-24 lg:py-28">
+      <!-- Ambient Gradient Glows -->
+      <div class="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-96 w-[44rem] rounded-full bg-brand-500/15 dark:bg-brand-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute bottom-0 right-0 h-72 w-72 rounded-full bg-cyan-500/10 dark:bg-cyan-500/15 blur-3xl"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          
+          <!-- Left Column: Copy & CTAs -->
+          <div class="lg:col-span-7 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 rounded-full border border-brand-200 dark:border-brand-800/70 bg-brand-50/90 dark:bg-brand-950/60 px-3.5 py-1.5 text-xs font-semibold text-brand-700 dark:text-brand-300 mb-6 backdrop-blur-sm">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-600 dark:bg-brand-400"></span>
+              </span>
+              Next-Gen Product Engineering Studio
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+              We Build Scalable
+              <span class="bg-gradient-to-r from-brand-600 via-indigo-500 to-cyan-500 bg-clip-text text-transparent">
+                Web, Mobile &amp; AI
+              </span>
+              Solutions
+            </h1>
+
+            <p class="mt-6 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              TechBuddy Labs partners with ambitious founders and growing enterprises to ship fast, resilient, and beautifully designed digital products that scale effortlessly with your users.
+            </p>
+
+            <!-- Hero CTAs -->
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+              <a href="#contact" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700 hover:-translate-y-0.5 transition-all">
+                Get Started
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </a>
+              <a href="#services" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-6 py-3.5 text-sm font-semibold text-slate-800 dark:text-slate-100 hover:border-brand-500 dark:hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-400 hover:-translate-y-0.5 transition-all backdrop-blur-sm">
+                Explore Services
+              </a>
+            </div>
+
+            <!-- Trust Metrics Row -->
+            <div class="mt-10 pt-8 border-t border-slate-200/80 dark:border-slate-800/80 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">
+              <div>
+                <p class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">50+</p>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Products Shipped</p>
+              </div>
+              <div>
+                <p class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">99.9%</p>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Uptime SLA</p>
+              </div>
+              <div>
+                <p class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">4.9/5</p>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Client Rating</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Modern Tech Visual Card -->
+          <div class="lg:col-span-5">
+            <div class="relative mx-auto max-w-md lg:max-w-none">
+              <!-- Outer Glass Card -->
+              <div class="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/85 dark:bg-slate-900/80 p-5 sm:p-6 shadow-2xl shadow-slate-900/10 dark:shadow-black/40 backdrop-blur-xl theme-transition">
+                <!-- Window Header -->
+                <div class="flex items-center justify-between pb-4 border-b border-slate-200/80 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5">
+                    <span class="h-3 w-3 rounded-full bg-rose-400"></span>
+                    <span class="h-3 w-3 rounded-full bg-amber-400"></span>
+                    <span class="h-3 w-3 rounded-full bg-emerald-400"></span>
+                  </div>
+                  <span class="text-xs font-medium text-slate-500 dark:text-slate-400">techbuddy-cloud.io</span>
+                </div>
+
+                <!-- System Metrics Showcase -->
+                <div class="mt-5 grid grid-cols-2 gap-3.5">
+                  <div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 p-4">
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">API Latency</p>
+                    <p class="mt-1.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400">42ms</p>
+                    <p class="mt-1 text-[11px] text-emerald-600/80 dark:text-emerald-400/80 font-medium">↓ 18% faster</p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 p-4">
+                    <p class="text-xs font-medium text-slate-500 dark:text-slate-400">AI Automations</p>
+                    <p class="mt-1.5 text-2xl font-bold text-brand-600 dark:text-brand-400">12.4k</p>
+                    <p class="mt-1 text-[11px] text-brand-600/80 dark:text-brand-400/80 font-medium">runs / day</p>
+                  </div>
+                </div>
+
+                <!-- Interactive Stack Progress Bars -->
+                <div class="mt-5 space-y-3.5">
+                  <div>
+                    <div class="flex justify-between text-xs font-medium mb-1.5">
+                      <span class="text-slate-700 dark:text-slate-300">Web Performance Score</span>
+                      <span class="text-brand-600 dark:text-brand-400 font-semibold">98 / 100</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full w-[98%] rounded-full bg-gradient-to-r from-brand-500 to-cyan-500"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-medium mb-1.5">
+                      <span class="text-slate-700 dark:text-slate-300">Test Coverage &amp; CI/CD</span>
+                      <span class="text-emerald-600 dark:text-emerald-400 font-semibold">94%</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full w-[94%] rounded-full bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-xs font-medium mb-1.5">
+                      <span class="text-slate-700 dark:text-slate-300">Cloud Auto-Scaling</span>
+                      <span class="text-indigo-600 dark:text-indigo-400 font-semibold">Active</span>
+                    </div>
+                    <div class="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                      <div class="h-full w-[88%] rounded-full bg-gradient-to-r from-indigo-500 to-violet-500"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Code Snippet Preview -->
+                <div class="mt-5 rounded-xl bg-slate-900 dark:bg-slate-950 p-3.5 text-xs font-mono text-slate-300 border border-slate-800 overflow-x-auto">
+                  <p><span class="text-brand-400">const</span> launch = <span class="text-cyan-400">await</span> techBuddy.<span class="text-emerald-400">deploy</span>({</p>
+                  <p class="pl-4">stack: <span class="text-amber-300">['Web', 'Mobile', 'AI']</span>,</p>
+                  <p class="pl-4">scale: <span class="text-amber-300">'global-edge'</span></p>
+                  <p>});</p>
+                </div>
+              </div>
+
+              <!-- Floating Status Pill -->
+              <div class="animate-float absolute -bottom-4 -left-4 hidden sm:flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 shadow-lg">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">All Systems Operational</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Overview Section -->
+    <section id="services" class="py-20 sm:py-24 bg-white dark:bg-slate-900/50 border-y border-slate-200/70 dark:border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <p class="text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">What We Do</p>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+            End-to-End Engineering Services
+          </h2>
+          <p class="mt-4 text-base text-slate-600 dark:text-slate-300">
+            From zero-to-one MVP launches to enterprise modernization, our multidisciplinary team covers every layer of your technology stack.
+          </p>
+        </div>
+
+        <!-- 6 Responsive Service Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Card 1: Full-Stack Web Development -->
+          <div class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 hover:-translate-y-1.5 hover:border-brand-400 dark:hover:border-brand-500 hover:shadow-xl hover:shadow-brand-500/10 transition-all duration-300">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">Full-Stack Web Development</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              High-speed, SEO-ready web applications built with modern frameworks, clean APIs, and responsive interfaces that convert.
+            </p>
+          </div>
+
+          <!-- Card 2: Mobile App Engineering -->
+          <div class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 hover:-translate-y-1.5 hover:border-cyan-400 dark:hover:border-cyan-500 hover:shadow-xl hover:shadow-cyan-500/10 transition-all duration-300">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
+                <line x1="12" y1="18" x2="12.01" y2="18" />
+              </svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">Mobile App Engineering</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Smooth iOS and Android experiences engineered for native-grade performance, offline reliability, and effortless user retention.
+            </p>
+          </div>
+
+          <!-- Card 3: AI & Automation -->
+          <div class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 hover:-translate-y-1.5 hover:border-violet-400 dark:hover:border-violet-500 hover:shadow-xl hover:shadow-violet-500/10 transition-all duration-300">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 dark:bg-violet-900/40 text-violet-600 dark:text-violet-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
+                <rect x="9" y="9" width="6" height="6" />
+                <line x1="9" y1="1" x2="9" y2="4" />
+                <line x1="15" y1="1" x2="15" y2="4" />
+                <line x1="9" y1="20" x2="9" y2="23" />
+                <line x1="15" y1="20" x2="15" y2="23" />
+                <line x1="20" y1="9" x2="23" y2="9" />
+                <line x1="20" y1="14" x2="23" y2="14" />
+                <line x1="1" y1="9" x2="4" y2="9" />
+                <line x1="1" y1="14" x2="4" y2="14" />
+              </svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">AI &amp; Automation</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Custom LLM integrations, intelligent chatbots, and automated workflows that eliminate repetitive work and unlock data insights.
+            </p>
+          </div>
+
+          <!-- Card 4: Cloud & DevOps -->
+          <div class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 hover:-translate-y-1.5 hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+              </svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">Cloud &amp; DevOps</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Resilient cloud architecture, automated CI/CD pipelines, containerization, and real-time observability for worry-free scaling.
+            </p>
+          </div>
+
+          <!-- Card 5: UI/UX Design -->
+          <div class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 hover:-translate-y-1.5 hover:border-rose-400 dark:hover:border-rose-500 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                <path d="M2 2l7.586 7.586" />
+                <circle cx="11" cy="11" r="2" />
+              </svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">UI/UX Design</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Accessible design systems, interactive prototypes, and intuitive user journeys crafted to delight customers on every screen.
+            </p>
+          </div>
+
+          <!-- Card 6: Technical Consulting -->
+          <div class="group rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 hover:-translate-y-1.5 hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-xl hover:shadow-amber-500/10 transition-all duration-300">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform duration-300">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+              </svg>
+            </div>
+            <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">Technical Consulting</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+              Architecture audits, performance tuning, and strategic roadmapping to help your engineering team move faster with confidence.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <p class="text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">About TechBuddy Labs</p>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Built by Engineers Who Care About Craft &amp; Velocity
+            </h2>
+            <p class="mt-4 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              We started TechBuddy Labs with a simple belief: great software should be both technically rock-solid and a joy to use. We embed directly with your team to turn complex ideas into clean, maintainable products.
+            </p>
+            <ul class="mt-6 space-y-3 text-sm sm:text-base text-slate-700 dark:text-slate-300">
+              <li class="flex items-start gap-3">
+                <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                Transparent weekly sprints with live staging previews.
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                Security-first, accessible, and mobile-responsive by default.
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                </span>
+                Dedicated post-launch support and iterative optimization.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Highlight Cards Grid -->
+          <div class="grid grid-cols-2 gap-4 sm:gap-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+              <p class="text-3xl font-extrabold text-brand-600 dark:text-brand-400">3x</p>
+              <p class="mt-2 text-sm font-medium text-slate-800 dark:text-slate-200">Faster Time to Market</p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Using battle-tested templates and modular architecture.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+              <p class="text-3xl font-extrabold text-cyan-600 dark:text-cyan-400">24/7</p>
+              <p class="mt-2 text-sm font-medium text-slate-800 dark:text-slate-200">Proactive Monitoring</p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Automated alerts and zero-downtime deployments.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+              <p class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">100%</p>
+              <p class="mt-2 text-sm font-medium text-slate-800 dark:text-slate-200">Code Ownership</p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Clean, well-documented repositories handed directly to you.</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+              <p class="text-3xl font-extrabold text-violet-600 dark:text-violet-400">15+</p>
+              <p class="mt-2 text-sm font-medium text-slate-800 dark:text-slate-200">Senior Engineers</p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Specialists across web, mobile, cloud, and applied AI.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section id="contact" class="py-20 sm:py-24 bg-white dark:bg-slate-900/50 border-t border-slate-200/70 dark:border-slate-800/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          
+          <!-- Left Info -->
+          <div class="lg:col-span-5">
+            <p class="text-sm font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">Get In Touch</p>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Let’s Build Something Remarkable
+            </h2>
+            <p class="mt-4 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Have a project in mind or need help scaling your existing product? Send us a message and our engineering lead will get back to you within one business day.
+            </p>
+
+            <div class="mt-8 space-y-4">
+              <div class="flex items-center gap-3.5 text-sm text-slate-700 dark:text-slate-300">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
+                </div>
+                <span>hello@techbuddylabs.com</span>
+              </div>
+              <div class="flex items-center gap-3.5 text-sm text-slate-700 dark:text-slate-300">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400">
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                </div>
+                <span>Bengaluru, India · Remote Worldwide</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Form Card -->
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+              
+              <!-- Success Banner (Hidden by default) -->
+              <div id="form-success" class="hidden mb-6 rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 p-4 text-emerald-800 dark:text-emerald-200" role="status">
+                <div class="flex items-start gap-3">
+                  <svg class="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                  <div>
+                    <h4 class="text-sm font-semibold">Message sent successfully!</h4>
+                    <p id="form-success-text" class="mt-1 text-sm opacity-90">Thank you for reaching out. Our team will contact you shortly.</p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="contact-form" novalidate class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <!-- Name -->
+                  <div>
+                    <label for="name" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                    <input
+                      type="text"
+                      id="name"
+                      name="name"
+                      placeholder="Alex Sharma"
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors"
+                    />
+                    <p id="name-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">Please enter your full name.</p>
+                  </div>
+
+                  <!-- Email -->
+                  <div>
+                    <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                    <input
+                      type="email"
+                      id="email"
+                      name="email"
+                      placeholder="alex@company.com"
+                      class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors"
+                    />
+                    <p id="email-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">Please enter a valid email address.</p>
+                  </div>
+                </div>
+
+                <!-- Service Interest -->
+                <div>
+                  <label for="service" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Service Interest <span class="text-rose-500">*</span></label>
+                  <select
+                    id="service"
+                    name="service"
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors"
+                  >
+                    <option value="">Select a service...</option>
+                    <option value="Full-Stack Web Development">Full-Stack Web Development</option>
+                    <option value="Mobile App Engineering">Mobile App Engineering</option>
+                    <option value="AI & Automation">AI &amp; Automation</option>
+                    <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+                    <option value="UI/UX Design">UI/UX Design</option>
+                    <option value="Technical Consulting">Technical Consulting</option>
+                  </select>
+                  <p id="service-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">Please select a service you are interested in.</p>
+                </div>
+
+                <!-- Message -->
+                <div>
+                  <label for="message" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Project Details <span class="text-rose-500">*</span></label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows="4"
+                    placeholder="Tell us a bit about your goals, timeline, or requirements..."
+                    class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition-colors resize-y"
+                  ></textarea>
+                  <p id="message-error" class="hidden mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">Please enter a message (at least 10 characters).</p>
+                </div>
+
+                <!-- Submit Button -->
+                <button
+                  type="submit"
+                  class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-brand-600/25 hover:bg-brand-700 hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                >
+                  Send Message
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>
+                </button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-slate-200 dark:border-slate-800">
+        <!-- Brand Column -->
+        <div class="md:col-span-5">
+          <a href="#home" class="flex items-center gap-2.5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-cyan-500 text-white">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" /></svg>
+            </div>
+            <span class="text-base font-bold text-slate-900 dark:text-white">TechBuddy <span class="text-brand-600 dark:text-brand-400">Labs</span></span>
+          </a>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-400 max-w-sm">
+            Modern product engineering studio crafting scalable web, mobile, and AI-powered solutions for forward-thinking teams.
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="md:col-span-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Quick Links</h3>
+          <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600 dark:text-slate-400">
+            <li><a href="#home" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Home</a></li>
+            <li><a href="#services" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Services</a></li>
+            <li><a href="#about" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">About</a></li>
+            <li><a href="#contact" class="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Social Links -->
+        <div class="md:col-span-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-white mb-3">Connect</h3>
+          <div class="flex items-center gap-3">
+            <a href="#contact" aria-label="GitHub" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 transition-colors">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" /></svg>
+            </a>
+            <a href="#contact" aria-label="LinkedIn" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 transition-colors">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+            </a>
+            <a href="#contact" aria-label="X (Twitter)" class="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-400 transition-colors">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <p>&copy; <span id="year">2026</span> TechBuddy Labs. All rights reserved.</p>
+        <p>Built with clean HTML, Tailwind CSS &amp; JavaScript.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Dynamic Copyright Year
+      const yearEl = document.getElementById('year');
+      if (yearEl) {
+        yearEl.textContent = new Date().getFullYear();
+      }
+
+      // 2. Dark / Light Mode Toggle with localStorage Persistence
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      const sunIcon = document.getElementById('sun-icon');
+      const moonIcon = document.getElementById('moon-icon');
+      const htmlEl = document.documentElement;
+
+      function syncThemeIcons() {
+        const isDark = htmlEl.classList.contains('dark');
+        if (isDark) {
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+        } else {
+          sunIcon.classList.add('hidden');
+          moonIcon.classList.remove('hidden');
+        }
+      }
+
+      syncThemeIcons();
+
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = htmlEl.classList.toggle('dark');
+        localStorage.setItem('techbuddy-theme', isDark ? 'dark' : 'light');
+        syncThemeIcons();
+      });
+
+      // 3. Mobile Hamburger Menu Toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuOpenIcon = document.getElementById('menu-open-icon');
+      const menuCloseIcon = document.getElementById('menu-close-icon');
+      const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+      function setMobileMenu(open) {
+        mobileMenu.classList.toggle('hidden', !open);
+        menuOpenIcon.classList.toggle('hidden', open);
+        menuCloseIcon.classList.toggle('hidden', !open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileMenu.classList.contains('hidden');
+        setMobileMenu(isOpen);
+      });
+
+      // Close mobile menu when a link is clicked
+      mobileNavLinks.forEach((link) => {
+        link.addEventListener('click', () => setMobileMenu(false));
+      });
+
+      // 4. Contact Form Validation & Interactive Confirmation
+      const form = document.getElementById('contact-form');
+      const successBanner = document.getElementById('form-success');
+      const successText = document.getElementById('form-success-text');
+
+      const fields = {
+        name: {
+          input: document.getElementById('name'),
+          error: document.getElementById('name-error'),
+          validate: (val) => val.trim().length >= 2,
+        },
+        email: {
+          input: document.getElementById('email'),
+          error: document.getElementById('email-error'),
+          validate: (val) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()),
+        },
+        service: {
+          input: document.getElementById('service'),
+          error: document.getElementById('service-error'),
+          validate: (val) => val.trim() !== '',
+        },
+        message: {
+          input: document.getElementById('message'),
+          error: document.getElementById('message-error'),
+          validate: (val) => val.trim().length >= 10,
+        },
+      };
+
+      function showFieldError(field, isInvalid) {
+        field.error.classList.toggle('hidden', !isInvalid);
+        if (isInvalid) {
+          field.input.classList.add('border-rose-500', 'dark:border-rose-500');
+          field.input.classList.remove('border-slate-300', 'dark:border-slate-700');
+        } else {
+          field.input.classList.remove('border-rose-500', 'dark:border-rose-500');
+          field.input.classList.add('border-slate-300', 'dark:border-slate-700');
+        }
+      }
+
+      // Live validation as user types/changes fields
+      Object.values(fields).forEach((field) => {
+        const eventType = field.input.tagName === 'SELECT' ? 'change' : 'input';
+        field.input.addEventListener(eventType, () => {
+          if (!field.error.classList.contains('hidden')) {
+            showFieldError(field, !field.validate(field.input.value));
+          }
+        });
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        successBanner.classList.add('hidden');
+
+        let isFormValid = true;
+        Object.values(fields).forEach((field) => {
+          const valid = field.validate(field.input.value);
+          showFieldError(field, !valid);
+          if (!valid) isFormValid = false;
+        });
+
+        if (!isFormValid) return;
+
+        // Display interactive success confirmation
+        const userName = fields.name.input.value.trim();
+        const selectedService = fields.service.input.value;
+        successText.textContent = `Thanks, ${userName}! We received your inquiry for "${selectedService}" and will respond within 1 business day.`;
+        successBanner.classList.remove('hidden');
+        form.reset();
+
+        // Scroll banner into view smoothly
+        successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+  </script>
+</body>
+</html>
